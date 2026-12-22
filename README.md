@@ -77,26 +77,55 @@ You can skip the more extensive Unity robotics and multi-agent game-playing exer
 
 ### Part A — Non-RL Post-Training
 
-| Name / Algorithm | Where to Study | Hands-on |
+A language model can learn from demonstrations, teacher supervision, or rewards. Understand all three before moving into multi-turn agent training.
+
+| Name / Algorithm | Where to Study | Hands-On |
 |---|---|---|
-| Post-training fundamentals | [HF Training Agents Blog – Step 0](https://huggingface.co/blog/huggingface/train-agents) | Inspect tokenized conversations and training datasets. |
-| Supervised Fine-Tuning (SFT) | HF Training Agents Blog – Step 1; [TRL SFTTrainer](https://huggingface.co/docs/trl/sft_trainer) | Fine-tune a small LLM using SFTTrainer. |
-| LoRA / QLoRA | [HF PEFT Documentation](https://huggingface.co/docs/peft/) | Train a LoRA adapter and compare memory usage. |
-| Knowledge Distillation | HF Training Agents Blog – Step 2; [TRL Distillation](https://huggingface.co/docs/trl/distillation_trainer) | Train a smaller student using teacher-generated responses. |
-| DPO (Direct Preference Optimization) | [TRL DPOTrainer](https://huggingface.co/docs/trl/dpo_trainer) | Train on chosen/rejected response pairs. |
+| LLM post-training overview | [HF Training Agents Blog — Step 0](https://huggingface.co/blog/huggingface/train-agents); Training Agents Course Unit 1 | Inspect agent traces. Identify prompts, assistant messages, tool calls, tool outputs, and final answers. |
+| Supervised Fine-Tuning (SFT) | HF Training Agents Blog — Step 1; Course Unit 2; [TRL SFTTrainer](https://huggingface.co/docs/trl/sft_trainer) | Fine-tune a small open model on successful agent traces using LoRA/QLoRA. |
+| Agent trace datasets | HF Training Agents Course Unit 1–2 | Prepare a dataset of tool-use conversations using the correct chat template. |
+| Knowledge distillation | HF Training Agents Blog — Step 2; Course Unit 3; [TRL DistillationTrainer](https://huggingface.co/docs/trl/distillation_trainer) | Distill a stronger teacher's behavior into a smaller model. Start with response-based distillation, then understand on-policy distillation. |
+| Preference optimization: DPO | Supplementary: [TRL DPO Documentation](https://huggingface.co/docs/trl/dpo_trainer) | Understand chosen/rejected responses and the DPO objective. A small implementation is optional. |
+| Reward functions and verifiers | HF Training Agents Blog — Step 3 | Write a reward function that checks whether a generated answer or code solution is correct. |
+| GRPO (Group Relative Policy Optimization) | HF Training Agents Blog — Step 3; Course Unit 4; [TRL GRPOTrainer](https://huggingface.co/docs/trl/grpo_trainer) | Train a small model using GRPO on a task with objectively verifiable rewards. |
+
+## **Important Distinctions**
+
+- **SFT** teaches the model to imitate successful demonstrations.
+- **Distillation** transfers knowledge from a teacher to a student.
+- **DPO** teaches from preference comparisons.
+- **GRPO** optimizes the model using rewards from its own sampled outputs.
 
 ### Part B — Reinforcement Learning for LLMs
 
 | Name / Algorithm | Where to Study | Hands-on |
 |---|---|---|
-| RLHF | [InstructGPT Paper](https://arxiv.org/abs/2203.02155) | Study the SFT → Reward Model → RL pipeline. |
-| Reward Modelling | [TRL RewardTrainer](https://huggingface.co/docs/trl/reward_trainer) | Train a reward model on preference pairs. |
-| KL Divergence & Regularization | InstructGPT paper; [TRL GRPOTrainer](https://huggingface.co/docs/trl/grpo_trainer) | Calculate KL divergence between policy and reference distributions using PyTorch. |
-| PPO for LLMs | InstructGPT paper; [PPO Paper](https://arxiv.org/abs/1707.06347) | Implement a small clipped policy loss in PyTorch and study the LLM training loop. |
-| RLAIF | [Constitutional AI Paper](https://arxiv.org/abs/2212.08073) | Optional: generate AI preference labels and examine their quality. |
-| RLVR (RL with Verifiable Rewards) | HF Training Agents Blog – Step 3 | Write a deterministic reward function for a maths task. |
-| GRPO (Group Relative Policy Optimization) | [DeepSeekMath Paper](https://arxiv.org/abs/2402.03300); [TRL GRPOTrainer](https://huggingface.co/docs/trl/grpo_trainer) | Calculate group-relative advantages in PyTorch, then train a small LLM with GRPOTrainer. |
-| Evaluation & Reward Hacking | HF Training Agents Blog – Step 3; TRL GRPO documentation | Compare base vs trained models on held-out tasks and inspect reward exploits. |
+| RL for LLMs Introduction | [HF LLM Course – Chapter 12](https://huggingface.co/docs/course/en/chapter12/2) | Understand how token generation maps to RL. |
+| RLHF (Reinforcement Learning from Human Feedback) | [HF RLHF Blog](https://huggingface.co/blog/rlhf) | Study the SFT → Reward Model → RL pipeline. |
+| Reward Modelling | [TRL RewardTrainer](https://huggingface.co/docs/trl/reward_trainer) | Train a reward model on preference data. |
+| PPO for LLMs | [HF RLHF Blog](https://huggingface.co/blog/rlhf); [HF Algorithm Guide](https://huggingface.co/blog/karina-zadorozhny/guide-to-llm-post-training-algorithms) | Implement the clipped PPO loss in PyTorch. |
+| KL Regularization | [HF GRPO Guide](https://huggingface.co/docs/trl/grpo_trainer) | Calculate KL divergence between policy and reference distributions in PyTorch. |
+| RLAIF (Reinforcement Learning from AI Feedback) | [Constitutional AI Paper](https://arxiv.org/abs/2212.08073) | Optional — generate AI preference labels. |
+| RLVR (RL with Verifiable Rewards) | [HF Training Agents Blog – Step 3](https://huggingface.co/blog/huggingface/train-agents) | Write a verifiable reward function for a maths task. |
+| GRPO (Group Relative Policy Optimization) | [HF Training Agents Course – Unit 4](https://huggingface.co/learn/training-agents-course); [TRL GRPOTrainer](https://huggingface.co/docs/trl/grpo_trainer) | Implement group-relative advantages in PyTorch and train a small LLM using GRPOTrainer. |
+| Evaluation & Reward Hacking | [HF Training Agents Blog](https://huggingface.co/blog/huggingface/train-agents); [TRL GRPO Guide](https://huggingface.co/docs/trl/grpo_trainer) | Compare base and trained models on held-out tasks. |
+
+### Recommended Study Order
+
+RL for LLMs → RLHF → Reward Modelling → PPO → KL Regularization → RLVR → GRPO → Evaluation
+
+RLAIF is supplementary.
+
+### Before Moving to Agentic RL
+
+- [ ] Understand RLHF and reward modelling.
+- [ ] Understand PPO clipping and KL regularization.
+- [ ] Explain GRPO's group-relative advantages.
+- [ ] Implement a verifiable reward function.
+- [ ] Train a small LLM using GRPO.
+- [ ] Evaluate the trained model on held-out tasks.
+
+**Main priority** — GRPO, reward engineering, policy optimization and evaluation.
 
 ### Recommended order
 
