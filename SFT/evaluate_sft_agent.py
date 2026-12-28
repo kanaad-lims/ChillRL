@@ -1,4 +1,6 @@
 import torch
+import json
+from smolagents.local_python_executor import InterpreterError, LocalPythonExecutor
 from datasets import load_dataset
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
@@ -58,6 +60,7 @@ print("\nPrompt sent to the model:")
 # print(rendered_prompt)
 
 
+## Inferencing for base Qwen Model before loading our LoRA checkpoint.
 device = "cuda" if torch.cuda.is_available() else "cpu"
 dtype = torch.float16 if device == "cuda" else torch.float32
 
@@ -85,4 +88,51 @@ new_token_ids = output_ids[0, prompt_length:]
 assistant_turn = tokenizer.decode(new_token_ids, skip_special_tokens=False)
 
 print("\nGenerated assistant turn:")
-print(assistant_turn)
+# print(assistant_turn)
+
+
+# Parse the tool name and Python code from the model's generated tool call.
+# The harness executes the code and sends the result back as a tool message.
+_, opening_tag, payload = assistant_turn.partition("<tool_call>")
+if not opening_tag:
+    raise ValueError("The assistant did not request a tool call.")
+
+payload = payload.lstrip()
+tool_call, end = json.JSONDecoder().raw_decode(payload)
+
+if not payload[end:].lstrip().startswith("</tool_call>"):
+    raise ValueError("The tool call is missing its closing tag.")
+
+if not isinstance(tool_call, dict) or tool_call.get("name") != "run_python":
+    raise ValueError("Expected a call to run_python.")
+
+arguments = tool_call.get("arguments")
+if not isinstance(arguments, dict) or not isinstance(arguments.get("code"), str):
+    raise ValueError("run_python requires a code string.")
+
+code_to_run = arguments["code"]
+# print("\nParsed Python code:")
+# print(code_to_run)
+
+
+
+# Run the assistant's Python code in a session that keeps functions and variables alive.
+# Package its output or error as a tool message for the next assistant turn.
+executor = LocalPythonExecutor(additional_authorized_imports=[])
+
+try:
+    result = executor(code_to_run)
+except InterpreterError as error:
+    tool_output = f"Python error: {error}"
+else:
+    parts = []
+    if result.logs:
+        parts.append(result.logs.strip())
+    if result.output is not None:
+        parts.append(repr(result.output))
+    tool_output = "\n".join(parts) or "(no output, exit_code=0)"
+
+tool_message = {"role": "tool", "content": tool_output}
+
+print("\nTool result:")
+print(tool_message["content"])
